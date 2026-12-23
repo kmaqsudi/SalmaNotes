@@ -34,6 +34,11 @@ interface EditorState {
   updateScrollTop: (id: string, scrollTop: number) => void;
   setFilePath: (id: string, path: string, title: string) => void;
   setClean: (id: string) => void;
+  /** A file or folder was renamed: tabs inside it follow. */
+  pathMoved: (from: string, to: string) => void;
+  /** A file or folder went to the Trash: its saved tabs close; tabs with
+   *  unsaved edits stay open, no longer tied to a file. */
+  pathRemoved: (path: string) => void;
   markSaved: (id: string, savedContent: string) => void;
   setEncoding: (id: string, encoding: string) => void;
   setLineEnding: (id: string, lineEnding: string) => void;
@@ -351,6 +356,30 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       tabs: state.tabs.map((t) =>
         t.id === id ? { ...t, filePath: path, title } : t
       ),
+    }));
+    get().saveSession();
+  },
+
+  pathMoved: (from, to) => {
+    const inside = (p: string | null) => !!p && (p === from || p.startsWith(from + '/'));
+    if (!get().tabs.some((t) => inside(t.filePath))) return;
+    set((state) => ({
+      tabs: state.tabs.map((t) => {
+        if (!inside(t.filePath)) return t;
+        const filePath = to + t.filePath!.slice(from.length);
+        return { ...t, filePath, title: filePath.slice(filePath.lastIndexOf('/') + 1) };
+      }),
+    }));
+    get().saveSession();
+  },
+
+  pathRemoved: (path) => {
+    const inside = (p: string | null) => !!p && (p === path || p.startsWith(path + '/'));
+    const affected = get().tabs.filter((t) => inside(t.filePath));
+    if (affected.length === 0) return;
+    for (const t of affected) if (!t.isDirty) get().closeTab(t.id);
+    set((state) => ({
+      tabs: state.tabs.map((t) => (inside(t.filePath) ? { ...t, filePath: null, isDirty: true } : t)),
     }));
     get().saveSession();
   },

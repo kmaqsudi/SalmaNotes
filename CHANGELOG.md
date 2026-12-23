@@ -5,6 +5,12 @@ section for a version into its GitHub release and into the in-app update
 notice, and refuses to release a version without one, so add a section here
 before tagging.
 
+## 2.9.0
+
+- **More in the file explorer's right-click menu:** Open in New Tab, Rename…, Move to Trash, Copy Path, Reveal in Finder and **Open in Terminal**. Right-clicking empty space in the sidebar does the same for the folder itself.
+- **Open in Terminal** opens a new terminal window in that folder, or in a file's folder. Pick Terminal, iTerm, Warp, Ghostty, WezTerm, kitty or Alacritty in Settings → Files; only the ones you have installed are listed.
+- Renaming a file or folder keeps its open tabs pointing at it. Move to Trash asks first and puts the item in the Trash, so you can get it back; tabs with unsaved changes stay open.
+
 ## 2.8.1
 
 - **Export as PDF saves to the file you choose** instead of going to your printer. If macOS ever won't save it as a file, you're told so and nothing is printed.

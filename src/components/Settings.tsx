@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUpdateStore } from '../stores/updateStore';
 import { useSystemFonts, BUILTIN_FONTS } from '../hooks/useSystemFonts';
@@ -29,6 +30,9 @@ const IconSaveClock = () => (
 const IconUpdate = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16h5v5" /></svg>
 );
+const IconTerminal = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m6 9 3 3-3 3" /><path d="M12 15h5" /></svg>
+);
 const IconClock = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" /></svg>
 );
@@ -47,7 +51,16 @@ export const Settings: React.FC = () => {
         autoSave, toggleAutoSave, autoSaveDelay, setAutoSaveDelay,
         appIcon, setAppIcon,
         autoCheckUpdates, toggleAutoCheckUpdates,
+        terminalApp, setTerminalApp,
     } = useSettingsStore();
+    // Terminal apps installed on this Mac, for File Explorer → Open in Terminal.
+    const [terminals, setTerminals] = useState<string[]>(['Terminal']);
+    useEffect(() => {
+        if (!isSettingsOpen) return;
+        invoke<string[]>('installed_terminals')
+            .then((list) => list.length > 0 && setTerminals(list))
+            .catch(() => {});
+    }, [isSettingsOpen]);
     const checkForUpdates = useUpdateStore((u) => u.check);
     const updateStatus = useUpdateStore((u) => u.status);
     const updateVersion = useUpdateStore((u) => u.version);
@@ -272,6 +285,25 @@ export const Settings: React.FC = () => {
                                     <option value={1500}>1.5s</option>
                                     <option value={3000}>3s</option>
                                     <option value={5000}>5s</option>
+                                </select>
+                            </div>
+                            <div className="settings-row">
+                                <div className="settings-info">
+                                    <div className="settings-icon"><IconTerminal /></div>
+                                    <div className="settings-label-group">
+                                        <span className="settings-label">Terminal app</span>
+                                        <span className="settings-desc">Used by Open in Terminal in the file explorer</span>
+                                    </div>
+                                </div>
+                                <select
+                                    className="settings-select settings-select-small"
+                                    aria-label="Terminal app"
+                                    value={terminalApp}
+                                    onChange={(e) => setTerminalApp(e.target.value)}
+                                >
+                                    {(terminals.includes(terminalApp) ? terminals : [...terminals, terminalApp]).map((name) => (
+                                        <option key={name} value={name}>{name}</option>
+                                    ))}
                                 </select>
                             </div>
                         </div>

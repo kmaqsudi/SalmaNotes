@@ -189,7 +189,7 @@ body.explorer-resizing * {
 .explorer-menu {
     position: fixed;
     z-index: 1000;
-    min-width: 150px;
+    min-width: 180px;
     padding: 5px;
     background: var(--mat-popover);
     -webkit-backdrop-filter: var(--blur-popover);
@@ -215,4 +215,19 @@ body.explorer-resizing * {
 .explorer-menu button:hover {
     background: var(--accent-color);
     color: var(--accent-text);
+}
+
+.explorer-menu button.danger {
+    color: var(--danger-color, #ff5555);
+}
+
+.explorer-menu button.danger:hover {
+    background: var(--danger-color, #ff5555);
+    color: #fff;
+}
+
+.explorer-menu-sep {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--border-color);
 }
