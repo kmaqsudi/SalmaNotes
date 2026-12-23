@@ -8,7 +8,7 @@
 
 Fast, tiny and private. Tabs that never get lost, live Markdown, Slack style code blocks, and a Dracula dark mode.
 
-**[kmaqsudi.github.io/SalmaNotes](https://kmaqsudi.github.io/SalmaNotes/)**
+**[salmanotes.com](https://salmanotes.com/)**
 
 [![Release](https://img.shields.io/github/v/release/kmaqsudi/SalmaNotes?style=flat-square&color=bd93f9&labelColor=282a36)](https://github.com/kmaqsudi/SalmaNotes/releases/latest)
 [![macOS 11+](https://img.shields.io/badge/macOS-11%2B-8be9fd?style=flat-square&labelColor=282a36)](#install)

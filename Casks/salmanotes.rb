@@ -8,7 +8,7 @@ cask "salmanotes" do
   url "https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v#{version}/SalmaNotes_#{version}_#{arch}.dmg"
   name "SalmaNotes"
   desc "Notepad for Mac"
-  homepage "https://github.com/kmaqsudi/SalmaNotes"
+  homepage "https://salmanotes.com/"
 
   livecheck do
     url :url
