@@ -23,6 +23,8 @@ interface SettingsState {
     explorerRoot: string | null;
     explorerExpanded: string[];
     explorerWidth: number;
+    /** The app File Explorer → Open in Terminal uses. */
+    terminalApp: string;
     findReplaceMode: 'find' | 'replace';
 
     setTheme: (theme: 'light' | 'dark' | 'system') => void;
@@ -43,6 +45,7 @@ interface SettingsState {
     setExplorerRoot: (root: string | null) => void;
     setExplorerExpanded: (paths: string[]) => void;
     setExplorerWidth: (px: number) => void;
+    setTerminalApp: (app: string) => void;
     setAutoSaveDelay: (ms: number) => void;
     toggleFindReplace: (mode?: 'find' | 'replace') => void;
     closeFindReplace: () => void;
@@ -68,6 +71,7 @@ export const useSettingsStore = create<SettingsState>()(
             appIcon: 'classic',
             showExplorer: true,
             explorerRoot: null,
+            terminalApp: 'Terminal',
             explorerExpanded: [],
             explorerWidth: 240,
             findReplaceMode: 'find',
@@ -90,6 +94,7 @@ export const useSettingsStore = create<SettingsState>()(
             toggleExplorer: () => set((s) => ({ showExplorer: !s.showExplorer })),
             setExplorerRoot: (explorerRoot) => set({ explorerRoot, explorerExpanded: [], showExplorer: true }),
             setExplorerExpanded: (explorerExpanded) => set({ explorerExpanded }),
+            setTerminalApp: (terminalApp) => set({ terminalApp }),
             setExplorerWidth: (px) => set({ explorerWidth: Math.round(Math.max(160, Math.min(520, px))) }),
             setAutoSaveDelay: (autoSaveDelay) =>
                 set({ autoSaveDelay: Math.max(200, Math.min(10000, autoSaveDelay)) }),
@@ -123,6 +128,7 @@ export const useSettingsStore = create<SettingsState>()(
                 explorerRoot: s.explorerRoot,
                 explorerExpanded: s.explorerExpanded,
                 explorerWidth: s.explorerWidth,
+                terminalApp: s.terminalApp,
             }),
         }
     )

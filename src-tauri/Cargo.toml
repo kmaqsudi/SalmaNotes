@@ -1,6 +1,6 @@
 [package]
 name = "salmanotes"
-version = "2.8.1"
+version = "2.9.0"
 description = "A notepad for Mac"
 authors = ["kmaqsudi"]
 edition = "2021"
@@ -26,6 +26,7 @@ encoding_rs = "0.8"
 dirs = "5"
 # Already in the tree via tauri. Decodes the paths sent in image-save headers.
 percent-encoding = "2"
+trash = "5"
 
 # Already in the tree via tauri/wry, so this pulls in nothing new. Used to list
 # the fonts actually installed on the machine.

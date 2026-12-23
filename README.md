@@ -29,7 +29,7 @@ Fast, tiny and private. Tabs that never get lost, live Markdown, Slack style cod
 - **Your tabs are always there.** Quit, crash or restart: every tab comes back, saved or not.
 - **Live Markdown.** Paste notes from Claude or Obsidian and tables, headings, bold and `code` render as you go.
 - **Slack style code blocks.** Notes stay plain text; drop in a block of Bash, Python or YAML and it's highlighted, with a copy button.
-- **A file explorer.** Browse a folder in the sidebar and create files and folders without leaving the app.
+- **A file explorer.** Browse a folder in the sidebar; create, rename and trash files and folders; copy a path, reveal it in Finder or open a terminal there.
 - **Auto-save** for files, with find and replace, word wrap and zoom.
 - **Dracula dark mode** or a clean light mode, following your Mac's appearance.
 - **Two app icons.** The classic notepad or Salma, shown above. Switch in **Settings → App icon**.
@@ -106,7 +106,9 @@ flowchart LR
 
 ## File explorer
 
-Choose **File → Open Folder…** (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd>) and the folder appears in the left sidebar. Click a file to open it. Use the buttons at the top, or right-click, to create a file or folder; a file named without an extension becomes a `.md` note. Hide the sidebar with **View → File Explorer** (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd>).
+Choose **File → Open Folder…** (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd>) and the folder appears in the left sidebar. Click a file to open it. Use the buttons at the top, or right-click, to create a file or folder; a file named without an extension becomes a `.md` note.
+
+Right-click a file or folder for **Open in New Tab**, **Rename…**, **Move to Trash**, **Copy Path**, **Reveal in Finder** and **Open in Terminal**. Right-click empty space for the same on the folder you opened. Open in Terminal uses Terminal.app unless you pick iTerm, Warp, Ghostty, WezTerm, kitty or Alacritty in **Settings → Files**. Hide the sidebar with **View → File Explorer** (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd>).
 
 ## Saved tabs
 

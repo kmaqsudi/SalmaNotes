@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { invoke } from '@tauri-apps/api/core';
+import { ask } from '@tauri-apps/plugin-dialog';
 import { useEditorStore } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useFileOperations } from '../hooks/useFileOperations';
@@ -49,7 +50,10 @@ export const FileExplorer: React.FC = () => {
     const [selected, setSelected] = useState<string | null>(null);
     const [creating, setCreating] = useState<{ dir: string; kind: Kind } | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const [menu, setMenu] = useState<{ x: number; y: number; dir: string } | null>(null);
+    /** The right-click menu: for an entry, or for the folder's empty space (entry null). */
+    const [menu, setMenu] = useState<{ x: number; y: number; dir: string; entry: Entry | null } | null>(null);
+    const [renaming, setRenaming] = useState<string | null>(null);
+    const terminalApp = useSettingsStore((s) => s.terminalApp);
     const expanded = new Set(expandedList);
 
     const load = useCallback(async (dir: string) => {
@@ -103,11 +107,16 @@ export const FileExplorer: React.FC = () => {
     useEffect(() => {
         if (!menu) return;
         const close = () => setMenu(null);
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') close();
+        };
         window.addEventListener('mousedown', close);
         window.addEventListener('blur', close);
+        window.addEventListener('keydown', onKey);
         return () => {
             window.removeEventListener('mousedown', close);
             window.removeEventListener('blur', close);
+            window.removeEventListener('keydown', onKey);
         };
     }, [menu]);
 
@@ -179,6 +188,63 @@ export const FileExplorer: React.FC = () => {
         }
     };
 
+    /** Runs a menu action, closing the menu and showing any error in the sidebar. */
+    const act = (fn: () => Promise<unknown> | void) => {
+        setMenu(null);
+        setError(null);
+        Promise.resolve()
+            .then(fn)
+            .catch((e) => setError(String(e)));
+    };
+
+    const finishRename = async (entry: Entry, name: string) => {
+        setRenaming(null);
+        const next = name.trim();
+        if (!next || next === entry.name) return;
+        try {
+            const to = await invoke<string>('rename_path', { path: entry.path, newName: next });
+            useEditorStore.getState().pathMoved(entry.path, to);
+            // Open folders inside it stay open under the new name.
+            const { explorerExpanded, setExplorerExpanded } = useSettingsStore.getState();
+            setExplorerExpanded(
+                explorerExpanded.map((d) => (d === entry.path || d.startsWith(entry.path + '/') ? to + d.slice(entry.path.length) : d)),
+            );
+            setSelected(to);
+            await refresh();
+        } catch (e) {
+            setError(String(e));
+        }
+    };
+
+    const moveToTrash = async (entry: Entry) => {
+        const what = entry.is_dir ? `the folder “${entry.name}” and everything in it` : `“${entry.name}”`;
+        const ok = await ask(`Move ${what} to the Trash?`, {
+            title: 'Move to Trash',
+            kind: 'warning',
+            okLabel: 'Move to Trash',
+            cancelLabel: 'Cancel',
+        });
+        if (!ok) return;
+        await invoke('trash_path', { path: entry.path });
+        useEditorStore.getState().pathRemoved(entry.path);
+        if (selected === entry.path) setSelected(null);
+        await refresh();
+    };
+
+    const copyPath = async (path: string) => {
+        try {
+            await navigator.clipboard.writeText(path);
+        } catch {
+            const field = document.createElement('textarea');
+            field.value = path;
+            field.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+            document.body.appendChild(field);
+            field.select();
+            document.execCommand('copy');
+            field.remove();
+        }
+    };
+
     // Drag the right edge to resize.
     const dragRef = useRef<{ x: number; w: number } | null>(null);
     const onResizeStart = (e: React.MouseEvent) => {
@@ -228,6 +294,20 @@ export const FileExplorer: React.FC = () => {
                         entry.path === selected ? 'selected' : '',
                         entry.path === activePath ? 'active' : '',
                     ].join(' ');
+                    if (renaming === entry.path) {
+                        return (
+                            <React.Fragment key={entry.path}>
+                                <NameRow
+                                    kind={entry.is_dir ? 'folder' : 'file'}
+                                    depth={depth}
+                                    initial={entry.name}
+                                    onDone={(name) => void finishRename(entry, name)}
+                                    onCancel={() => setRenaming(null)}
+                                />
+                                {isOpen && renderDir(entry.path, depth + 1)}
+                            </React.Fragment>
+                        );
+                    }
                     return (
                         <React.Fragment key={entry.path}>
                             <div
@@ -242,7 +322,7 @@ export const FileExplorer: React.FC = () => {
                                 onContextMenu={(e) => {
                                     e.preventDefault();
                                     setSelected(entry.path);
-                                    setMenu({ x: e.clientX, y: e.clientY, dir: entry.is_dir ? entry.path : parentOf(entry.path) });
+                                    setMenu({ x: e.clientX, y: e.clientY, dir: entry.is_dir ? entry.path : parentOf(entry.path), entry });
                                 }}
                             >
                                 <span className={`explorer-chevron ${isOpen ? 'open' : ''}`}>
@@ -296,7 +376,7 @@ export const FileExplorer: React.FC = () => {
                             if (e.target !== e.currentTarget) return;
                             e.preventDefault();
                             setSelected(null);
-                            setMenu({ x: e.clientX, y: e.clientY, dir: root });
+                            setMenu({ x: e.clientX, y: e.clientY, dir: root, entry: null });
                         }}
                     >
                         {rootError ? (
@@ -327,29 +407,93 @@ export const FileExplorer: React.FC = () => {
                 this fixed menu position itself against the sidebar. */}
             {menu &&
                 createPortal(
-                    <div
-                        className="explorer-menu"
-                        style={{ left: Math.min(menu.x, window.innerWidth - 170), top: Math.min(menu.y, window.innerHeight - 76) }}
-                        onMouseDown={(e) => e.stopPropagation()}
-                    >
-                        <button onClick={() => void startCreate('file', menu.dir)}>New File</button>
-                        <button onClick={() => void startCreate('folder', menu.dir)}>New Folder</button>
-                    </div>,
+                    <ContextMenu
+                        x={menu.x}
+                        y={menu.y}
+                        items={[
+                            ...(menu.entry && !menu.entry.is_dir
+                                ? [{ label: 'Open in New Tab', run: () => act(() => openPath(menu.entry!.path)) }, SEP]
+                                : []),
+                            { label: 'New File', run: () => void startCreate('file', menu.dir) },
+                            { label: 'New Folder', run: () => void startCreate('folder', menu.dir) },
+                            ...(menu.entry
+                                ? [
+                                      SEP,
+                                      { label: 'Rename…', run: () => act(() => setRenaming(menu.entry!.path)) },
+                                      { label: 'Move to Trash', danger: true, run: () => act(() => moveToTrash(menu.entry!)) },
+                                  ]
+                                : []),
+                            SEP,
+                            { label: 'Copy Path', run: () => act(() => copyPath(menu.entry?.path ?? menu.dir)) },
+                            {
+                                label: 'Reveal in Finder',
+                                run: () => act(() => invoke('reveal_path', { path: menu.entry?.path ?? menu.dir })),
+                            },
+                            {
+                                label: terminalApp === 'Terminal' ? 'Open in Terminal' : `Open in ${terminalApp}`,
+                                run: () => act(() => invoke('open_terminal', { path: menu.entry?.path ?? menu.dir, app: terminalApp })),
+                            },
+                        ]}
+                    />,
                     document.querySelector('.app') ?? document.body
                 )}
         </aside>
     );
 };
 
+type MenuItem = { label: string; run: () => void; danger?: boolean } | typeof SEP;
+const SEP = { separator: true } as const;
+
+/** The explorer's right-click menu, kept on screen. */
+const ContextMenu: React.FC<{ x: number; y: number; items: MenuItem[] }> = ({ x, y, items }) => {
+    const ref = useRef<HTMLDivElement>(null);
+    const [pos, setPos] = useState({ left: x, top: y });
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const { width, height } = el.getBoundingClientRect();
+        setPos({
+            left: Math.max(4, Math.min(x, window.innerWidth - width - 4)),
+            top: Math.max(4, Math.min(y, window.innerHeight - height - 4)),
+        });
+    }, [x, y]);
+    return (
+        <div className="explorer-menu" ref={ref} role="menu" style={pos} onMouseDown={(e) => e.stopPropagation()}>
+            {items.map((item, i) =>
+                'separator' in item ? (
+                    <div key={i} className="explorer-menu-sep" role="separator" />
+                ) : (
+                    <button key={i} role="menuitem" className={item.danger ? 'danger' : ''} onClick={item.run}>
+                        {item.label}
+                    </button>
+                ),
+            )}
+        </div>
+    );
+};
+
 /** The inline name field for a new file or folder. */
-const CreateRow: React.FC<{ kind: Kind; depth: number; onDone: (name: string) => void; onCancel: () => void }> = ({
-    kind,
-    depth,
-    onDone,
-    onCancel,
-}) => {
-    const [name, setName] = useState('');
+const CreateRow: React.FC<{ kind: Kind; depth: number; onDone: (name: string) => void; onCancel: () => void }> = (props) => (
+    <NameRow {...props} initial="" />
+);
+
+/** An inline name field: a new item's, or a rename (the name before its extension selected). */
+const NameRow: React.FC<{
+    kind: Kind;
+    depth: number;
+    initial: string;
+    onDone: (name: string) => void;
+    onCancel: () => void;
+}> = ({ kind, depth, initial, onDone, onCancel }) => {
+    const [name, setName] = useState(initial);
     const done = useRef(false);
+    const input = useRef<HTMLInputElement>(null);
+    useEffect(() => {
+        const el = input.current;
+        if (!el || !initial) return;
+        const dot = kind === 'file' ? initial.lastIndexOf('.') : -1;
+        el.setSelectionRange(0, dot > 0 ? dot : initial.length);
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
     return (
         <div className="explorer-row creating" style={{ paddingLeft: 8 + depth * 14 }}>
             <span className="explorer-chevron" />
@@ -357,6 +501,7 @@ const CreateRow: React.FC<{ kind: Kind; depth: number; onDone: (name: string) =>
                 {kind === 'folder' ? <IconFolder /> : <IconFile />}
             </span>
             <input
+                ref={input}
                 className="explorer-input"
                 autoFocus
                 spellCheck={false}
@@ -367,6 +512,7 @@ const CreateRow: React.FC<{ kind: Kind; depth: number; onDone: (name: string) =>
                     e.stopPropagation();
                     if (e.key === 'Enter') {
                         e.preventDefault();
+                        done.current = true;
                         onDone(name);
                     } else if (e.key === 'Escape') {
                         e.preventDefault();
