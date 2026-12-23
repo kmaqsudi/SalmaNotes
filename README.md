@@ -108,7 +108,7 @@ flowchart LR
 
 Choose **File → Open Folder…** (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd>) and the folder appears in the left sidebar. Click a file to open it. Use the buttons at the top, or right-click, to create a file or folder; a file named without an extension becomes a `.md` note.
 
-Right-click a file or folder for **Open in New Tab**, **Rename…**, **Move to Trash**, **Copy Path**, **Reveal in Finder** and **Open in Terminal**. Right-click empty space for the same on the folder you opened. Open in Terminal uses Terminal.app unless you pick iTerm, Warp, Ghostty, WezTerm, kitty or Alacritty in **Settings → Files**. Hide the sidebar with **View → File Explorer** (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd>).
+Right-click a file or folder for **Open in New Tab**, **Rename…**, **Move to Trash**, **Copy Path**, **Reveal in Finder** and **Open in Terminal**. Right-click empty space for the same on the folder you opened. Open in Terminal uses your Mac's default terminal (the app that opens shell scripts, which iTerm2 → **Make iTerm2 Default Term** sets), or the app you choose in **Settings → Files → Terminal app**: Terminal, iTerm2, Warp, Ghostty, WezTerm, kitty or Alacritty. Hide the sidebar with **View → File Explorer** (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>E</kbd>).
 
 ## Saved tabs
 

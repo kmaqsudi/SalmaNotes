@@ -5,6 +5,7 @@ import { ask } from '@tauri-apps/plugin-dialog';
 import { useEditorStore } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useFileOperations } from '../hooks/useFileOperations';
+import { TERMINAL_NAMES, useDefaultTerminal } from '../hooks/useDefaultTerminal';
 import './FileExplorer.css';
 
 interface Entry {
@@ -54,6 +55,8 @@ export const FileExplorer: React.FC = () => {
     const [menu, setMenu] = useState<{ x: number; y: number; dir: string; entry: Entry | null } | null>(null);
     const [renaming, setRenaming] = useState<string | null>(null);
     const terminalApp = useSettingsStore((s) => s.terminalApp);
+    const defaultTerminal = useDefaultTerminal(show && !!root && terminalApp === 'auto');
+    const terminalName = terminalApp === 'auto' ? defaultTerminal : (TERMINAL_NAMES[terminalApp] ?? terminalApp);
     const expanded = new Set(expandedList);
 
     const load = useCallback(async (dir: string) => {
@@ -430,7 +433,7 @@ export const FileExplorer: React.FC = () => {
                                 run: () => act(() => invoke('reveal_path', { path: menu.entry?.path ?? menu.dir })),
                             },
                             {
-                                label: terminalApp === 'Terminal' ? 'Open in Terminal' : `Open in ${terminalApp}`,
+                                label: `Open in ${terminalName}`,
                                 run: () => act(() => invoke('open_terminal', { path: menu.entry?.path ?? menu.dir, app: terminalApp })),
                             },
                         ]}

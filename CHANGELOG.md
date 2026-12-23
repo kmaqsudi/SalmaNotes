@@ -5,6 +5,10 @@ section for a version into its GitHub release and into the in-app update
 notice, and refuses to release a version without one, so add a section here
 before tagging.
 
+## 2.9.1
+
+- **Open in Terminal uses your default terminal.** If you've made iTerm2 (or Warp, Ghostty, or any other terminal) your default, for example with iTerm2 → Make iTerm2 Default Term, the explorer's menu opens it and says so: "Open in iTerm2". Settings → Files → Terminal app is now **Automatic** unless you choose a specific app there.
+
 ## 2.9.0
 
 - **More in the file explorer's right-click menu:** Open in New Tab, Rename…, Move to Trash, Copy Path, Reveal in Finder and **Open in Terminal**. Right-clicking empty space in the sidebar does the same for the folder itself.
