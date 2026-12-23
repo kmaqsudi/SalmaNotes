@@ -51,7 +51,7 @@ brew install --cask salmanotes
 
 SalmaNotes updates itself: it checks for a new version when it starts and every few hours, and **File → Check for Updates…** checks on demand. Choose **Update and Restart** and your tabs, unsaved ones included, come back after the restart. Turn the automatic check off in **Settings → Updates**. (Versions before 2.7.0 need one last `brew upgrade --cask salmanotes`.) On older Homebrew, skip `brew trust`.
 
-Or download the DMG for [Apple Silicon](https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v2.8.1/SalmaNotes_2.8.1_aarch64.dmg) or [Intel](https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v2.8.1/SalmaNotes_2.8.1_x64.dmg). Releases aren't notarized; if macOS says the app is damaged, run:
+Or download the DMG for [Apple Silicon](https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v2.9.0/SalmaNotes_2.9.0_aarch64.dmg) or [Intel](https://github.com/kmaqsudi/SalmaNotes/releases/download/app-v2.9.0/SalmaNotes_2.9.0_x64.dmg). Releases aren't notarized; if macOS says the app is damaged, run:
 
 ```bash
 xattr -cr /Applications/SalmaNotes.app
