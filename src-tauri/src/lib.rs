@@ -106,6 +106,7 @@ pub fn run() {
             explorer::reveal_path,
             explorer::open_terminal,
             explorer::installed_terminals,
+            explorer::default_terminal,
             save_session,
             load_session,
             acknowledge_disk_change,

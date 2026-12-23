@@ -23,7 +23,8 @@ interface SettingsState {
     explorerRoot: string | null;
     explorerExpanded: string[];
     explorerWidth: number;
-    /** The app File Explorer → Open in Terminal uses. */
+    /** The app File Explorer → Open in Terminal uses: 'auto' for the Mac's
+     *  default terminal, or one picked in Settings. */
     terminalApp: string;
     findReplaceMode: 'find' | 'replace';
 
@@ -71,7 +72,7 @@ export const useSettingsStore = create<SettingsState>()(
             appIcon: 'classic',
             showExplorer: true,
             explorerRoot: null,
-            terminalApp: 'Terminal',
+            terminalApp: 'auto',
             explorerExpanded: [],
             explorerWidth: 240,
             findReplaceMode: 'find',
@@ -110,6 +111,14 @@ export const useSettingsStore = create<SettingsState>()(
         }),
         {
             name: 'notepadmac-settings',
+            // 1: Open in Terminal follows the default terminal. 2.9.0 stored
+            // 'Terminal' for everyone before there was a default to follow.
+            version: 1,
+            migrate: (persisted, version) => {
+                const state = (persisted ?? {}) as Partial<SettingsState>;
+                if (version < 1 && state.terminalApp === 'Terminal') state.terminalApp = 'auto';
+                return state as SettingsState;
+            },
             // Transient UI state stays out of storage.
             partialize: (s) => ({
                 theme: s.theme,

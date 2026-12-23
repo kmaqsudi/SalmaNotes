@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useSettingsStore } from '../stores/settingsStore';
+import { useDefaultTerminal } from '../hooks/useDefaultTerminal';
 import { useUpdateStore } from '../stores/updateStore';
 import { useSystemFonts, BUILTIN_FONTS } from '../hooks/useSystemFonts';
 import { FontPicker, type FontOption } from './FontPicker';
@@ -54,10 +55,11 @@ export const Settings: React.FC = () => {
         terminalApp, setTerminalApp,
     } = useSettingsStore();
     // Terminal apps installed on this Mac, for File Explorer → Open in Terminal.
-    const [terminals, setTerminals] = useState<string[]>(['Terminal']);
+    const [terminals, setTerminals] = useState<{ id: string; name: string }[]>([{ id: 'Terminal', name: 'Terminal' }]);
+    const defaultTerminal = useDefaultTerminal(isSettingsOpen);
     useEffect(() => {
         if (!isSettingsOpen) return;
-        invoke<string[]>('installed_terminals')
+        invoke<{ id: string; name: string }[]>('installed_terminals')
             .then((list) => list.length > 0 && setTerminals(list))
             .catch(() => {});
     }, [isSettingsOpen]);
@@ -292,7 +294,9 @@ export const Settings: React.FC = () => {
                                     <div className="settings-icon"><IconTerminal /></div>
                                     <div className="settings-label-group">
                                         <span className="settings-label">Terminal app</span>
-                                        <span className="settings-desc">Used by Open in Terminal in the file explorer</span>
+                                        <span className="settings-desc">
+                                            Used by Open in Terminal. Automatic follows your default terminal.
+                                        </span>
                                     </div>
                                 </div>
                                 <select
@@ -301,9 +305,13 @@ export const Settings: React.FC = () => {
                                     value={terminalApp}
                                     onChange={(e) => setTerminalApp(e.target.value)}
                                 >
-                                    {(terminals.includes(terminalApp) ? terminals : [...terminals, terminalApp]).map((name) => (
-                                        <option key={name} value={name}>{name}</option>
+                                    <option value="auto">Automatic ({defaultTerminal})</option>
+                                    {terminals.map((t) => (
+                                        <option key={t.id} value={t.id}>{t.name}</option>
                                     ))}
+                                    {terminalApp !== 'auto' && !terminals.some((t) => t.id === terminalApp) && (
+                                        <option value={terminalApp}>{terminalApp}</option>
+                                    )}
                                 </select>
                             </div>
                         </div>
