@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kmaqsudi.github.io/SalmaNotes/sitemap.xml

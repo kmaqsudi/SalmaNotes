@@ -167,7 +167,7 @@ jobs:
             gh release create "$TAG" $ASSETS --title "SalmaNotes v${VERSION}" --notes-file body.md
           fi
 
-      - name: Update cask and README
+      - name: Update cask, README and website
         run: |
           VERSION="${TAG#app-v}"
           node scripts/sync-release-links.js \
@@ -176,6 +176,6 @@ jobs:
             --intel-sha "$(cat out/x64.sha256)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/salmanotes.rb README.md
+          git add Casks/salmanotes.rb README.md docs/index.html docs/sitemap.xml
           git diff --cached --quiet || git commit -m "chore(cask): update to v${VERSION}"
           git push origin main

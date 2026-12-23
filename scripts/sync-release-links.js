@@ -1,6 +1,6 @@
 /**
- * Rewrites the release-pinned download links in README.md and the Homebrew
- * cask. Used by both `npm run release` (before a tag) and the CI release
+ * Rewrites the release-pinned download links in README.md, the website
+ * (docs/) and the Homebrew cask. Used by both `npm run release` (before a tag) and the CI release
  * workflow (after the artifacts exist), so the two can never drift apart.
  */
 import fs from 'fs';
@@ -30,6 +30,13 @@ export function updateReadme(readme, { version, armUrl, intelUrl }) {
     });
 }
 
+/** The website (docs/, served by GitHub Pages): download buttons and the version shown. */
+export function updateSite(html, opts) {
+    return updateReadme(html, opts)
+        .replace(/(<span class="app-version">)[^<]*(<\/span>)/g, `$1${opts.version}$2`)
+        .replace(/("softwareVersion":\s*")[^"]*(")/, `$1${opts.version}$2`);
+}
+
 export function updateCask(cask, { version, armSha, intelSha }) {
     let next = cask.replace(/(version\s+")[^"]*(")/, `$1${version}$2`);
     // Checksums live in one `sha256 arm: "...", intel: "..."` stanza.
@@ -51,6 +58,24 @@ export function syncFiles(opts) {
     if (nextReadme !== readme) {
         fs.writeFileSync(readmePath, nextReadme);
         changed.push('README.md');
+    }
+
+    const sitePath = path.join(rootDir, 'docs', 'index.html');
+    if (fs.existsSync(sitePath)) {
+        const html = fs.readFileSync(sitePath, 'utf-8');
+        const nextHtml = updateSite(html, opts);
+        if (nextHtml !== html) {
+            fs.writeFileSync(sitePath, nextHtml);
+            changed.push('docs/index.html');
+            // Tell search engines the page changed.
+            const mapPath = path.join(rootDir, 'docs', 'sitemap.xml');
+            if (fs.existsSync(mapPath)) {
+                const today = new Date().toISOString().slice(0, 10);
+                const map = fs.readFileSync(mapPath, 'utf-8');
+                fs.writeFileSync(mapPath, map.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${today}</lastmod>`));
+                changed.push('docs/sitemap.xml');
+            }
+        }
     }
 
     const caskPath = path.join(rootDir, 'Casks', 'salmanotes.rb');
